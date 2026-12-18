@@ -1444,4 +1444,17 @@
         }
     </script>
 </body>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "https://swkicxjrzhahqfnxolll.supabase.co/rest/v1/";
+  const SUPABASE_KEY = "sb_publishable_PM4Mi2_HGaARVU1kNrnWPw_N6X4ul1K";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log("Supabase połączony!");
+</script>
 </html>
