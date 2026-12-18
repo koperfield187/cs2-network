@@ -1443,6 +1443,83 @@
             setTimeout(() => toast.classList.remove('show'), 3000);
         }
     </script>
+
+<section id="leaderboard" style="padding:40px 20px; color:white; background:#10131c; font-family:Arial,sans-serif;">
+  <h2 style="text-align:center; font-size:32px;">🏆 TOP PLAYERS</h2>
+  <p style="text-align:center;color:#9ca3af;">Ranking najlepszych graczy</p>
+
+  <div style="overflow-x:auto;max-width:900px;margin:25px auto;">
+    <table style="width:100%;border-collapse:collapse;text-align:left;">
+      <thead>
+        <tr style="color:#9ca3af;border-bottom:1px solid #333;">
+          <th style="padding:14px;">#</th>
+          <th>Nick</th>
+          <th>Kills</th>
+          <th>Deaths</th>
+          <th>Punkty</th>
+          <th>K/D</th>
+        </tr>
+      </thead>
+      <tbody id="ranking-body">
+        <tr><td colspan="6" style="padding:20px;text-align:center;">Ładowanie rankingu...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+async function loadRanking() {
+  const tbody = document.getElementById("ranking-body");
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("players")
+      .select("nickname, kills, deaths, points")
+      .order("points", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="padding:20px;text-align:center;">Brak graczy w rankingu.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = data.map((player, index) => {
+      const kd = player.deaths > 0
+        ? (player.kills / player.deaths).toFixed(2)
+        : player.kills.toFixed(2);
+
+      return `
+        <tr style="border-bottom:1px solid #292d38;">
+          <td style="padding:14px;">${index + 1}</td>
+          <td>${escapeHtml(player.nickname)}</td>
+          <td>${player.kills}</td>
+          <td>${player.deaths}</td>
+          <td style="color:#60a5fa;font-weight:bold;">${player.points}</td>
+          <td>${kd}</td>
+        </tr>`;
+    }).join("");
+
+  } catch (error) {
+    console.error("Ranking error:", error);
+    tbody.innerHTML = '<tr><td colspan="6" style="padding:20px;text-align:center;">Nie udało się załadować rankingu.</td></tr>';
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+loadRanking();
+</script>
+
 </body>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
